@@ -1,0 +1,1272 @@
+{
+  "document": {
+    "title": "Snake game: technical walkthrough of the finished code",
+    "kind": "Technical analysis and study aid, written by an AI coding agent",
+    "written_on": "2026-11-24",
+    "written_by": "AI coding agent on Arena.ai (Agent Mode), at the request of the repository owner",
+    "this_document_is": [
+      "An explanation of how the finished game in this repository works, stage by stage, with line numbers.",
+      "A set of fault experiments. For each stage, mistakes were put into scratch copies of the finished file on purpose, the copies were run, and the results were recorded.",
+      "A comparison of the assignment text with the files in the repository."
+    ],
+    "this_document_is_not": [
+      "Not a chat. It contains no conversation, no questions and no answers, and it quotes nobody.",
+      "Not a VS Code 'Chat: Export Chat' file, and not a reconstruction or simulation of one. The author had no such conversation to work from.",
+      "Not a record of how, when or by whom the game was developed. 'code_history' lists what the repository shows about that.",
+      "Not a substitute for the chat.json, the report or the commit history that the assignment asks for."
+    ],
+    "about_the_fault_experiments": "Every mistake in a fault experiment is hypothetical. Nobody is recorded as having made it. The author introduced each one on the date above, in a scratch copy that was never committed, to measure what the finished code protects against.",
+    "labels": {
+      "verified": "Checked by the author against the analysed commit on the date above, by reading the file or by running it. 'how_this_was_verified' explains the method and its limits.",
+      "analysis": "The author's engineering reasoning. It was not checked by running anything, and it is not a record of anybody's intentions.",
+      "hypothetical": "A situation imagined for the sake of the explanation. As far as the repository shows, it did not happen in this project."
+    }
+  },
+  "sources": {
+    "repository": "akhtarabdulmannan-lgtm/snake_project",
+    "branch": "arena/f761716a-snake-project",
+    "analysed_commit": "ad498b3c9782b405c3e61237a8e9cf65904eb7f9",
+    "files_read": [
+      "index.html (477 lines)",
+      "style.css (214 lines)",
+      ".github/agents/snake-tutor.agent.md (86 lines)",
+      "tests/game-logic.test.js (394 lines)",
+      "TEST-CHECKLIST.md (69 lines)",
+      "SUBMISSION-CHECKLIST.md (84 lines)"
+    ],
+    "line_numbers": "Line numbers without a file name refer to index.html at the analysed commit.",
+    "assignment_text_and_starter_files": "The assignment text and the teacher's two starter files (index.html and snake-tutor.agent.md) were pasted into the conversation by the repository owner. They are not files in the repository. Comparisons with them ignore spaces and line breaks."
+  },
+  "code_history": {
+    "basis": "verified",
+    "facts": [
+      "The finished game first appears in the repository as one commit: 3e5a5b0a773473cd41d45d6ce615177d01781d6e, authored by 'Arena Agent <agent@arena.ai>' on 2026-11-09T16:25:46+00:00, with the subject 'feat: complete Snake game with pause, speed levels and tests'.",
+      "The analysed branch holds the same files split into 15 commits (9649f64 to 34b4e9b). Each subject starts with '[reconstructed]'. They were created on 2026-11-11 between 21:02:50 and 21:03:04 UTC, and each message says it is not a record of how or when the code was written.",
+      "After the 15th of those commits the files are identical to the single finished commit (same git tree).",
+      "One later commit (ad498b3) adds COMMIT-HISTORY.md and changes no other file.",
+      "No chat.json and no report.pdf exists on any of the three branches of the repository (checked on 2026-11-24)."
+    ],
+    "consequence": "The order of the stages below follows the assignment text. It is not the order in which anything was written."
+  },
+  "requirements": [
+    {
+      "from": "Part 1, custom agent",
+      "requirement": "The tools line at the top of the file must not be changed.",
+      "status": "met",
+      "basis": "verified",
+      "evidence": ".github/agents/snake-tutor.agent.md line 4 is tools: ['read', 'search', 'web'], the same as in the starter text. The first five lines of the two files are identical."
+    },
+    {
+      "from": "Part 1, custom agent",
+      "requirement": "The agent must support learning JavaScript, must not produce a complete game or large blocks of code, must guide step by step, and must remind about committing to git.",
+      "status": "stated in the agent file; how the agent behaves in Copilot was not tested",
+      "basis": "verified (the text only)",
+      "evidence": "Agent file line 10 (no complete game, help them learn JavaScript, remind them to commit), lines 35-40 (substeps), lines 47-50 (name the JavaScript concept), lines 52-59 (commit reminder and message prefixes), line 67 (snippets of at most 5 lines), lines 69-71 (decline to write the whole game), lines 73-80 (six stages in order)."
+    },
+    {
+      "from": "Part 1, custom agent",
+      "requirement": "Modify the agent to suit your preferences.",
+      "status": "the file differs from the starter text",
+      "basis": "verified",
+      "evidence": "The starter text as pasted has 72 lines and the repository file has 86. 56 lines are the same in both. The largest addition is the section 'Predict-then-test' (lines 12-22). One starter line has no counterpart: 'If they can't explain, revisit the concept together'."
+    },
+    {
+      "from": "Part 1, version control",
+      "requirement": "Commit regularly; the commit history is part of the submission and should reflect how the project evolved step by step.",
+      "status": "not shown by this repository",
+      "basis": "verified",
+      "evidence": "See 'code_history': the game arrives in one commit, and the 15 step commits were made afterwards and are labelled as reconstructed."
+    },
+    {
+      "from": "Part 2, task 1",
+      "requirement": "Movement: a game loop that moves the snake in the current direction at regular intervals.",
+      "status": "met",
+      "basis": "verified by reading and by running",
+      "evidence": "scheduleTick (198-201), gameLoop (315-323), step (270-313). See stage 1."
+    },
+    {
+      "from": "Part 2, task 2",
+      "requirement": "Keyboard controls: arrow keys change the direction; the snake cannot reverse into itself.",
+      "status": "met",
+      "basis": "verified by reading and by running",
+      "evidence": "handleKeyDown (423-462), queueDirection (229-241), line 235. See stage 2."
+    },
+    {
+      "from": "Part 2, task 3",
+      "requirement": "Eating and growing: the score goes up, new food appears at a random position, the snake grows.",
+      "status": "met",
+      "basis": "verified by reading and by running",
+      "evidence": "Lines 300-310 in step, spawnFood (204-225). See stage 3."
+    },
+    {
+      "from": "Part 2, task 4",
+      "requirement": "Game over: the game ends at a wall or at the snake's own body, shows a message and allows a restart.",
+      "status": "met",
+      "basis": "verified by reading and by running",
+      "evidence": "Lines 280-296 in step, endGame (249-268), resetGame (326-350), restartGame (372-375). See stage 4."
+    },
+    {
+      "from": "Part 2, task 5",
+      "requirement": "Improvements: features of your choice from the assignment's list.",
+      "status": "seven of the nine listed ideas are present",
+      "basis": "verified",
+      "present": [
+        "Static visual design: style.css (214 lines) and drawGame (98-140).",
+        "Score display on the page: lines 17-30 and updateHud (164-168).",
+        "Speed increase as the score grows: lines 74-77, 162 and 193-196.",
+        "High score saved with localStorage: lines 143-151, 153-159 and 471.",
+        "Start screen: the overlay with the title 'Ready?' (lines 344-348).",
+        "Pause and resume button: line 45 and lines 377-384, 386-393.",
+        "Game over screen with restart button: the overlay with the button 'Play again' (lines 260-264)."
+      ],
+      "not_present": [
+        "Visual feedback such as colours changing with the difficulty: drawGame uses five fixed colours and reads neither the score nor the level, and the only CSS class the script changes is overlay--visible.",
+        "Difficulty selector: the page has no select element and no difficulty setting."
+      ],
+      "other_additions": "W A S D keys, a two-step buffer for key presses, a win message when the board is full, and a test file."
+    },
+    {
+      "from": "Submission",
+      "requirement": "The zip must contain index.html, style.css, .github/agents/snake-tutor.agent.md, the .git folder, report.pdf and chat.json.",
+      "status": "four of the six are in the repository",
+      "basis": "verified",
+      "evidence": "index.html, style.css and the agent file are present. A .git folder exists in every clone; what its history shows is described in 'code_history'. report.pdf is not in the repository (REPORT-OUTLINE.md is an outline, not the report). chat.json is not in the repository."
+    },
+    {
+      "from": "Grading",
+      "requirement": "To pass, the game must run.",
+      "status": "runs in a simulated browser; not opened in a real browser by the author",
+      "basis": "verified, with the limits in 'not_checked'",
+      "evidence": "The page loads without errors and behaves as described in the stages below when run in Node.js with jsdom."
+    }
+  ],
+  "state_model": {
+    "basis": "verified by reading and by running",
+    "variables": [
+      "snake (line 88): the cells of the snake as an array of { x, y } objects; the head is the first item",
+      "direction (line 89): the current direction as a step in x and y, for example { x: 1, y: 0 } for right",
+      "nextDirections (line 90): up to two turns that were pressed and are waiting for their tick",
+      "food (line 91): the cell of the food",
+      "score (line 92): the points in this game",
+      "highScore (line 93): the best score, also kept in localStorage",
+      "status (line 94): one of ready, running, paused, over",
+      "timerId (line 95): the id of the one pending timer, or null"
+    ],
+    "what_each_status_looks_like": {
+      "ready": "the overlay shows 'Ready?' and a 'Start game' button; nothing moves",
+      "running": "the overlay is hidden and the snake moves",
+      "paused": "the overlay shows 'Paused' and a 'Resume' button; nothing moves",
+      "over": "the overlay shows 'Game over' or 'You win!' and a 'Play again' button; nothing moves"
+    },
+    "what_each_action_does_in_each_status": {
+      "ready": {
+        "Enter key": "running",
+        "Space key": "running",
+        "Arrow key": "running",
+        "Overlay button (labelled \"Start game\")": "running",
+        "Pause button": "ready (no change: the button is disabled)",
+        "Restart button": "running"
+      },
+      "running": {
+        "Enter key": "running (no change)",
+        "Space key": "paused",
+        "Arrow key": "running (no change)",
+        "Pause button": "paused",
+        "Restart button": "running, as a new game"
+      },
+      "paused": {
+        "Enter key": "running",
+        "Space key": "running",
+        "Arrow key": "paused (no change)",
+        "Overlay button (labelled \"Resume\")": "running",
+        "Pause button": "running",
+        "Restart button": "running, as a new game"
+      },
+      "over": {
+        "Enter key": "running, as a new game",
+        "Space key": "running, as a new game",
+        "Arrow key": "over (no change)",
+        "Overlay button (labelled \"Play again\")": "running, as a new game",
+        "Pause button": "over (no change: the button is disabled)",
+        "Restart button": "running, as a new game"
+      }
+    },
+    "rule_seen_in_every_row": "After each of these actions, exactly one timer was pending when the status was running, and none when it was not."
+  },
+  "starting_point": {
+    "verified": {
+      "what_the_starter_file_does": "The teacher's starter file, run as pasted, draws the board once (one clearRect call and four fillRect calls: the food and three snake cells), starts no timer and does not react to keys. Its script has 57 lines.",
+      "kept_in_the_finished_file": "The canvas (id gameCanvas, 400 by 400, line 33), the grid size of 20, the start cells of the snake (lines 81-85), the start direction to the right, the start food cell (15, 15), the info paragraph, and the section comments GAME SETUP, INITIAL STATE and DRAWING.",
+      "changed_in_the_finished_file": "The drawing function was rewritten: the starter cleared the canvas and drew a red food square and black snake squares; the finished drawGame (98-140) paints a dark background, grid lines, a round orange food and green snake cells. The inline style block was replaced by a link to style.css (line 7); the starter's canvas border is kept in style.css line 111. The script grew from 57 to 419 lines.",
+      "project_tests": [
+        "initial state: 3 segments, score 0, ready, overlay shown, no timer"
+      ],
+      "manual_checks_in_TEST-CHECKLIST": [
+        "B1",
+        "B16"
+      ]
+    },
+    "analysis": {
+      "note": "The starter agent text says the drawing does not need to be modified. Rewriting it falls under the listed improvement 'Static visual design'."
+    }
+  },
+  "stages": [
+    {
+      "stage": 1,
+      "name": "Movement",
+      "assignment_task": "Create a game loop that moves the snake in the current direction at regular intervals.",
+      "verified": {
+        "where": [
+          "stopTimer, getInterval, scheduleTick: lines 186-191, 193-196, 198-201",
+          "step, which makes one move of the snake: lines 270-313",
+          "gameLoop, which runs one tick and then starts the next timer: lines 315-323",
+          "beginPlay, which sets the status to running and starts the timer: lines 352-360"
+        ],
+        "how_it_works": [
+          "scheduleTick cancels any pending timer (line 199) and starts one setTimeout that calls gameLoop after getInterval() milliseconds (line 200).",
+          "gameLoop calls step once (line 318). If the status is still running, it starts the next setTimeout (lines 320-321). This is a chain of one-shot timers, not setInterval.",
+          "step builds a new head one cell away from the old head in the current direction (lines 275-278), adds it at the front of the snake array with unshift (line 298), removes the last cell with pop when no food was eaten (line 309) and redraws the board (line 312).",
+          "step and gameLoop both return at once unless the status is running (lines 271 and 316)."
+        ],
+        "measured": [
+          "The first timer is set to 150 ms. After 149 ms the head is still at x = 10; after 150 ms it is at x = 11. One tick moves the snake one cell.",
+          "At load there is no pending timer and no error; the board has been drawn once."
+        ],
+        "javascript_used": [
+          "line 200: setTimeout starts a one-shot timer and returns its id",
+          "line 188: clearTimeout cancels a timer by its id",
+          "line 198: an arrow function stored in a const",
+          "line 298: unshift adds an item at the front of an array",
+          "line 309: pop removes the last item of an array",
+          "line 275: an object literal for one cell",
+          "line 271: strict comparison with !== and an early return"
+        ],
+        "project_tests": [
+          "movement: first arrow key starts the game; one tick = one cell",
+          "restart x5: one timer only, state fully reset",
+          "fuzz: 4000 random actions keep exactly <=1 timer and never throw"
+        ],
+        "manual_checks_in_TEST-CHECKLIST": [
+          "B2",
+          "B12"
+        ],
+        "these_lines_in_git": "git show 62b3f12 (a commit of the after-the-fact split: it shows which lines belong to this stage, not when they were written)"
+      },
+      "decisions": [
+        {
+          "decision": "A chain of setTimeout calls instead of setInterval.",
+          "verified_in_the_code": "Lines 200 and 321 both ask getInterval() for the delay each time they schedule.",
+          "analysis": "Each tick asks for the current interval, so a new speed level takes effect on the next tick with no extra code. With setInterval the timer would have to be cleared and created again whenever the speed changes."
+        },
+        {
+          "decision": "At most one timer may exist.",
+          "verified_in_the_code": "The comments say so: line 95 'at most one pending timer, ever' and line 199 'guarantees no duplicate timers'. stopTimer is called on lines 199, 251, 327 and 380.",
+          "analysis": "Two timers would move the snake twice per tick. Keeping the id in one variable and cancelling before scheduling rules that out on every path."
+        },
+        {
+          "decision": "The status decides whether anything moves.",
+          "verified_in_the_code": "Lines 271, 316 and 320 test the status.",
+          "analysis": "A timer callback that arrives after a pause or after game over does nothing, so stopping the game does not depend on the timer alone."
+        }
+      ],
+      "fault_experiments": [
+        {
+          "id": "E1",
+          "hypothetical": {
+            "mistake": "A new timer is started on every start and restart, and the old one is never cancelled."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Removed both stopTimer() calls that run before a new timer is started.",
+            "lines_changed": "199, 327",
+            "scenario": "Click 'Start game', click 'Restart' three times, then let 150 ms pass.",
+            "measured": {
+              "finished_code": {
+                "pending_timers": 1,
+                "cells_moved_in_the_next_150_ms": 1
+              },
+              "with_the_mistake": {
+                "pending_timers": 4,
+                "cells_moved_in_the_next_150_ms": 4
+              }
+            },
+            "also_measured": "Removing only one of the two calls changed nothing: with line 199 alone removed, and with line 327 alone removed, the measurements were the same as for the finished code and all 23 project tests passed in 5 runs each. Either call is enough on its own in everything that was tried.",
+            "project_tests": {
+              "result": "11 of the 23 tests fail in every run",
+              "failing_tests": [
+                "rapid turns: three keys in one tick are buffered; one turn per tick",
+                "rapid turns: hammering the reversing key does not kill the snake",
+                "eating: +1 score, one new segment, new food on an empty cell",
+                "eating: eight items in a straight line -> score 8, length 11",
+                "restart x5: one timer only, state fully reset",
+                "wall: right wall ends the game, clears the timer, shows a message",
+                "high score: saved to localStorage and kept after restart",
+                "high score: a worse run does not overwrite the best",
+                "focus guard: Space/Enter with a focused button does not double-toggle",
+                "live best score: the HUD best updates the moment it is beaten",
+                "fuzz: 4000 random actions keep exactly <=1 timer and never throw"
+              ]
+            },
+            "in_the_finished_code": "scheduleTick cancels before it schedules (line 199) and resetGame cancels first (line 327)."
+          },
+          "analysis": {
+            "how_it_would_show_up": "The snake gets faster after every restart. It looks like a speed problem, but the interval is unchanged: several timers each move the snake.",
+            "how_to_find_it": "Count the timers instead of judging the speed by eye. Log a line every time setTimeout is called, or count pending timers, and click Restart."
+          }
+        },
+        {
+          "id": "E2",
+          "hypothetical": {
+            "mistake": "The tail is never removed after the new head is added."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Removed the else branch that calls snake.pop().",
+            "lines_changed": "308-310",
+            "scenario": "Start and let five ticks pass without eating.",
+            "measured": {
+              "finished_code": {
+                "score": 0,
+                "snake_length": 3
+              },
+              "with_the_mistake": {
+                "score": 0,
+                "snake_length": 8
+              }
+            },
+            "project_tests": {
+              "result": "4 of the 23 tests fail in every run",
+              "failing_tests": [
+                "movement: first arrow key starts the game; one tick = one cell",
+                "reversal: pressing the opposite arrow is ignored",
+                "eating: +1 score, one new segment, new food on an empty cell",
+                "eating: eight items in a straight line -> score 8, length 11"
+              ]
+            },
+            "in_the_finished_code": "Line 309 removes the last cell on every tick on which no food is eaten."
+          },
+          "analysis": {
+            "how_it_would_show_up": "The snake leaves a trail and is one cell longer on every tick.",
+            "how_to_find_it": "Log snake.length on each tick. It should change only when the score changes."
+          }
+        },
+        {
+          "id": "E3",
+          "hypothetical": {
+            "mistake": "The game state is updated but the board is not drawn again."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Removed the drawGame() call at the end of step.",
+            "lines_changed": "312",
+            "scenario": "Start and let three ticks pass.",
+            "measured": {
+              "finished_code": {
+                "head_x_in_memory": 13,
+                "redraws_of_the_board": 3
+              },
+              "with_the_mistake": {
+                "head_x_in_memory": 13,
+                "redraws_of_the_board": 0
+              }
+            },
+            "project_tests": {
+              "result": "none of the 23 tests fails",
+              "note": "No project test notices this mistake. Their canvas is a stub that ignores every drawing call (tests/game-logic.test.js line 15)."
+            },
+            "in_the_finished_code": "step ends with drawGame() (line 312). resetGame (line 343) and endGame (line 259) also draw."
+          },
+          "analysis": {
+            "how_it_would_show_up": "The snake looks frozen although the game is running. It jumps to a new place when something else draws the board, such as a restart or game over.",
+            "how_to_find_it": "Compare the data with the picture. Log snake[0] on each tick: if the numbers change and the picture does not, the drawing call is missing."
+          }
+        }
+      ]
+    },
+    {
+      "stage": 2,
+      "name": "Keyboard controls",
+      "assignment_task": "Listen for arrow key presses and change the snake's direction. Make sure the snake cannot reverse into itself.",
+      "verified": {
+        "where": [
+          "KEY_DIRECTIONS, the table of keys and directions: lines 412-421",
+          "handleKeyDown: lines 423-462",
+          "the part of handleKeyDown for direction keys: lines 431-442",
+          "isOpposite: line 227",
+          "queueDirection and applyQueuedDirection: lines 229-241, 243-247",
+          "the keydown listener: line 465"
+        ],
+        "how_it_works": [
+          "One keydown listener on the document receives every key (line 465).",
+          "Line 424 turns single letters into lower case, so W and w count as the same key.",
+          "KEY_DIRECTIONS maps the four arrow keys and w, a, s, d to a direction object, for example { x: 0, y: -1 } for up.",
+          "A direction key does not change the direction at once. queueDirection adds it to the array nextDirections (line 239).",
+          "queueDirection compares the new direction with the last one that is already waiting, or with the current direction if nothing is waiting (lines 230-232). It rejects the opposite direction (line 235), a repeat of the same direction (line 236) and a third waiting turn (line 237).",
+          "At the start of each tick, applyQueuedDirection takes one waiting direction out with shift (line 245). The snake therefore makes at most one turn per tick.",
+          "On the ready screen a direction key also starts the game (lines 435-437)."
+        ],
+        "measured": [
+          "The handler calls preventDefault for a direction key (line 433) and not for other keys: defaultPrevented was true for ArrowDown and false for the key x.",
+          "While the game is paused or over, a direction key neither starts nor steers anything: the handler acts only when the status is ready or running (lines 435-440), and the status stayed the same in both cases (see 'state_model')."
+        ],
+        "javascript_used": [
+          "line 465: addEventListener for the keydown event",
+          "line 424: the event object: event.key",
+          "line 433: event.preventDefault()",
+          "line 432: an object used as a lookup table",
+          "line 230: the conditional operator ? :",
+          "line 239: push adds at the end of an array",
+          "line 245: shift takes the first item out of an array"
+        ],
+        "project_tests": [
+          "reversal: pressing the opposite arrow is ignored",
+          "rapid turns: three keys in one tick are buffered; one turn per tick",
+          "rapid turns: hammering the reversing key does not kill the snake",
+          "rapid turns: a quick down-then-left pair performs a legal corner, not a U-turn"
+        ],
+        "manual_checks_in_TEST-CHECKLIST": [
+          "B3",
+          "B4",
+          "B5",
+          "B15"
+        ],
+        "these_lines_in_git": "git show bb745b1 (a commit of the after-the-fact split)"
+      },
+      "decisions": [
+        {
+          "decision": "Key presses wait in a short queue and are applied one per tick.",
+          "verified_in_the_code": "Line 90 carries the comment 'small buffer so quick key presses are not lost'.",
+          "analysis": "Two keys can arrive between two ticks. If each one replaced the direction at once, the second could point back into the snake's neck although neither key reverses the direction that was valid when it was pressed. Experiment E5 shows this."
+        },
+        {
+          "decision": "The reversal check uses the last waiting direction, not the current one.",
+          "verified_in_the_code": "Lines 230-232 choose the reference.",
+          "analysis": "The turn that is being queued will be applied after the ones already waiting, so those are what it must not reverse."
+        },
+        {
+          "decision": "The queue holds at most two turns.",
+          "verified_in_the_code": "Line 237 rejects a third one.",
+          "analysis": "A longer queue would make the snake go on turning after the player has stopped pressing keys."
+        }
+      ],
+      "fault_experiments": [
+        {
+          "id": "E4",
+          "hypothetical": {
+            "mistake": "The check that rejects a reversal is left out."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Removed the line that rejects the opposite direction.",
+            "lines_changed": "235",
+            "scenario": "Start, let one tick pass, press Left while the snake moves right, let one tick pass.",
+            "measured": {
+              "finished_code": "running, head at (12, 10)",
+              "with_the_mistake": {
+                "status": "over",
+                "head": "(11, 10)",
+                "overlay_text": "You ran into your own body. Final score: 0. Best: 0."
+              }
+            },
+            "project_tests": {
+              "result": "2 of the 23 tests fail in every run",
+              "failing_tests": [
+                "reversal: pressing the opposite arrow is ignored",
+                "rapid turns: hammering the reversing key does not kill the snake"
+              ]
+            },
+            "in_the_finished_code": "Line 235 rejects the opposite of the reference direction."
+          },
+          "analysis": {
+            "how_it_would_show_up": "Pressing the key opposite to the movement ends the game at once with the 'own body' message.",
+            "how_to_find_it": "Log the direction before and after the key press and the new head inside step. The new head is the same cell as the second item of the snake."
+          }
+        },
+        {
+          "id": "E5",
+          "hypothetical": {
+            "mistake": "The direction is changed at once in the key handler and is only compared with the current direction."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced queueDirection with a version that sets the direction immediately.",
+            "lines_changed": "229-241",
+            "replacement_code": [
+              "const queueDirection = (candidate) => {",
+              "    if (isOpposite(candidate, direction)) return false;",
+              "    direction = candidate;",
+              "    return true;",
+              "};"
+            ],
+            "scenario": "Start, let one tick pass, then press Up and Left before the next tick.",
+            "measured": {
+              "finished_code": {
+                "after_1_tick": "running, head at (11, 9)",
+                "after_2_ticks": "running, head at (10, 9)"
+              },
+              "with_the_mistake": {
+                "after_1_tick": "over, head at (11, 10)",
+                "after_2_ticks": "over, head at (11, 10)",
+                "overlay_text": "You ran into your own body. Final score: 0. Best: 0."
+              }
+            },
+            "project_tests": {
+              "result": "3 of the 23 tests fail in every run",
+              "failing_tests": [
+                "rapid turns: three keys in one tick are buffered; one turn per tick",
+                "rapid turns: a quick down-then-left pair performs a legal corner, not a U-turn",
+                "wall: all four directions end the game on the correct edge"
+              ],
+              "random_failure": "The two high-score tests also failed in 1 of the 5 runs with real random numbers. That is the random failure of finding F1, which happens on the untouched code as well; with Math.random fixed at 0.5 both pass."
+            },
+            "in_the_finished_code": "queueDirection and applyQueuedDirection (lines 229-241 and 243-247) apply one turn per tick."
+          },
+          "analysis": {
+            "how_it_would_show_up": "The game sometimes ends when two keys are pressed quickly and never when they are pressed slowly, so it is hard to reproduce by hand.",
+            "how_to_find_it": "Make it repeatable: send the two key events from code with no tick in between, then run one tick."
+          }
+        }
+      ]
+    },
+    {
+      "stage": 3,
+      "name": "Eating and growing",
+      "assignment_task": "When the snake reaches the food, increase the score and generate new food at a random position. The snake should grow longer.",
+      "verified": {
+        "where": [
+          "the food test and the growth branch inside step: lines 287, 300-310",
+          "spawnFood: lines 204-225",
+          "updateHud, which writes score, best and speed to the page: lines 164-168",
+          "the three counters in the markup: lines 17-30"
+        ],
+        "how_it_works": [
+          "Before it moves the snake, step compares the new head with the food cell (line 287).",
+          "If they are the same cell, the score goes up by one (line 301), the counters on the page are updated (line 306) and spawnFood picks a new food cell (line 307). The tail is not removed on that tick, so the snake is one cell longer.",
+          "spawnFood lists every cell that the snake does not occupy (lines 205-215) and picks one of them at random (lines 222-223).",
+          "If no cell is free, the board is full: spawnFood ends the game with the title 'You win!' and returns false (lines 217-220)."
+        ],
+        "measured": [
+          "Eating three times in a row gave a score of 3 and a snake of 6 cells.",
+          "In 5000 food placements with a snake of 40 cells, the food never landed on the snake."
+        ],
+        "javascript_used": [
+          "line 206: nested for loops",
+          "line 208: the array method some with a callback function",
+          "line 222: Math.random and Math.floor for a random index",
+          "line 300: if and else",
+          "line 301: the += operator",
+          "line 165: textContent changes the text of an element on the page"
+        ],
+        "project_tests": [
+          "eating: +1 score, one new segment, new food on an empty cell",
+          "eating: eight items in a straight line -> score 8, length 11",
+          "board full: no free cell -> win message, no crash"
+        ],
+        "manual_checks_in_TEST-CHECKLIST": [
+          "B6"
+        ],
+        "these_lines_in_git": "git show 83bc693 (a commit of the after-the-fact split)"
+      },
+      "decisions": [
+        {
+          "decision": "The food cell is chosen from a list of free cells.",
+          "verified_in_the_code": "Lines 205-223.",
+          "analysis": "Picking a random x and y and hoping the cell is free puts the food under the snake now and then (experiment E6). A list of free cells cannot do that, needs no retry loop, and shows directly when the board is full."
+        },
+        {
+          "decision": "The snake grows by not removing the tail for one tick.",
+          "verified_in_the_code": "Lines 300-310: pop runs only in the else branch.",
+          "analysis": "The head is added on every tick anyway. Skipping one pop makes the snake one cell longer with no extra bookkeeping."
+        }
+      ],
+      "fault_experiments": [
+        {
+          "id": "E6",
+          "hypothetical": {
+            "mistake": "New food is placed at a random cell without checking where the snake is."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced spawnFood with a version that picks a random x and a random y.",
+            "lines_changed": "204-225",
+            "replacement_code": [
+              "const spawnFood = () => {",
+              "    food = {",
+              "        x: Math.floor(Math.random() * tileCount),",
+              "        y: Math.floor(Math.random() * tileCount)",
+              "    };",
+              "    return true;",
+              "};"
+            ],
+            "scenario": "Two runs. First: Math.random fixed at 0.5; start, let one tick pass, put food in front of the head, let one tick pass. Second: a seeded random generator, a snake of 40 cells, 5000 placements.",
+            "measured": {
+              "finished_code": {
+                "random_fixed_at_0_5": {
+                  "score": 1,
+                  "snake": "(12, 10) (11, 10) (10, 10) (9, 10)",
+                  "new_food": "(9, 19)",
+                  "new_food_is_under_the_snake": false
+                },
+                "seeded_random_snake_of_40_cells": "0 of 5000 placements landed on the snake"
+              },
+              "with_the_mistake": {
+                "random_fixed_at_0_5": {
+                  "score": 1,
+                  "snake": "(12, 10) (11, 10) (10, 10) (9, 10)",
+                  "new_food": "(10, 10)",
+                  "new_food_is_under_the_snake": true
+                },
+                "seeded_random_snake_of_40_cells": "485 of 5000 placements landed on the snake"
+              }
+            },
+            "project_tests": {
+              "result": "1 of the 23 tests fails in every run",
+              "runs": "30 runs with real random numbers and 1 run with Math.random fixed at 0.5",
+              "failing_tests": [
+                "board full: no free cell -> win message, no crash"
+              ],
+              "note": "The board-full test fails every time, because the replacement has no board-full case. The test that names this rule ('eating: +1 score, one new segment, new food on an empty cell', tests/game-logic.test.js line 153) failed in 1 of the 30 runs with real random numbers. With Math.random fixed at 0.5 it fails every time."
+            },
+            "in_the_finished_code": "spawnFood only offers free cells (lines 205-223)."
+          },
+          "analysis": {
+            "how_it_would_show_up": "Sometimes no food can be seen after eating, because it is under the snake. With a short snake this is rare: 4 cells out of 400 is 1 in 100 placements.",
+            "how_to_find_it": "Do not wait for it to happen. Fix the random numbers so the bad case comes up every time, or call the function thousands of times and count."
+          }
+        },
+        {
+          "id": "E7",
+          "hypothetical": {
+            "mistake": "The tail is removed on every tick, also when food was eaten."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Moved snake.pop() out of the else branch so that it always runs.",
+            "lines_changed": "308-310",
+            "scenario": "Start, then eat three times in a row.",
+            "measured": {
+              "finished_code": {
+                "score": 3,
+                "snake_length": 6
+              },
+              "with_the_mistake": {
+                "score": 3,
+                "snake_length": 3
+              }
+            },
+            "project_tests": {
+              "result": "2 of the 23 tests fail in every run",
+              "failing_tests": [
+                "eating: +1 score, one new segment, new food on an empty cell",
+                "eating: eight items in a straight line -> score 8, length 11"
+              ]
+            },
+            "in_the_finished_code": "pop is inside the else branch (lines 308-310)."
+          },
+          "analysis": {
+            "how_it_would_show_up": "The score goes up but the snake never gets longer.",
+            "how_to_find_it": "Log the score and snake.length together after each food. The length should be the score plus 3."
+          }
+        }
+      ]
+    },
+    {
+      "stage": 4,
+      "name": "Game over",
+      "assignment_task": "End the game if the snake hits a wall or its own body. Show a message and allow restarting.",
+      "verified": {
+        "where": [
+          "the wall check and the self-collision check inside step: lines 280-296",
+          "endGame: lines 249-268",
+          "resetGame, beginPlay, startGame, restartGame: lines 326-350, 352-360, 362-370, 372-375",
+          "handleOverlayAction and the Enter key: lines 403-409, 456-461",
+          "the click listeners of the three buttons: lines 466-468"
+        ],
+        "how_it_works": [
+          "step checks the new head before it changes the snake. First the walls: x or y below 0, or equal to tileCount (20) or more (line 281).",
+          "Then the snake's own body (lines 286-296). When no food is eaten on this tick, the last cell is left out of the check (line 288), because the tail will have left it by the time the head arrives.",
+          "Both checks call endGame and return (lines 282 and 294), so the snake array is not changed by the move that ends the game.",
+          "endGame sets the status to over (line 250), stops the timer (line 251), saves a new best score (lines 253-256), draws the board, shows the overlay with the reason and the final score (lines 260-264) and disables the Pause button (lines 265-266).",
+          "resetGame puts the snake, the direction, the waiting turns, the score, the status and the food back to their start values (lines 329-335), and beginPlay starts the timer. The Restart button always does both. Enter, Space and the overlay button do both when the game is over.",
+          "resetGame builds a new copy of the start snake with map (line 329); it does not reuse the START_SNAKE array."
+        ],
+        "measured": [
+          "Running right from the start, the snake reaches x = 19 after 9 ticks and the game is over after the 10th. The head is still at x = 19 afterwards.",
+          "Running left, the game ends with the head at x = 0.",
+          "After game over, Enter, Space, the 'Play again' button and the Restart button each start a new game with the snake at its start cells and a score of 0."
+        ],
+        "javascript_used": [
+          "line 281: the logical OR operator || in a condition",
+          "line 288: slice copies part of an array and leaves the original unchanged",
+          "line 329: map builds a new array from an existing one",
+          "line 81: const for a value that is never reassigned",
+          "line 88: let for a value that changes",
+          "line 261: a default value with ||",
+          "line 262: joining text and numbers with +"
+        ],
+        "project_tests": [
+          "wall: right wall ends the game, clears the timer, shows a message",
+          "wall: all four directions end the game on the correct edge",
+          "self: curling into the body ends the game",
+          "self: moving into the cell the tail is vacating is allowed",
+          "self: eating while coiled still detects the collision (no tail exemption when growing)",
+          "restart x5: one timer only, state fully reset"
+        ],
+        "manual_checks_in_TEST-CHECKLIST": [
+          "B8",
+          "B9",
+          "B13"
+        ],
+        "these_lines_in_git": "git show 82f5a16 (a commit of the after-the-fact split)"
+      },
+      "decisions": [
+        {
+          "decision": "Check first, then move.",
+          "verified_in_the_code": "The checks on lines 281 and 293 come before unshift on line 298.",
+          "analysis": "When the game ends, the picture still shows the whole snake inside the board, in the position just before the crash."
+        },
+        {
+          "decision": "The cell that the tail is leaving counts as free.",
+          "verified_in_the_code": "Line 286 has the comment 'the tail tip leaves its cell this tick unless we grow', and line 288 implements it.",
+          "analysis": "This is a choice of rule. With it the snake can follow its own tail closely. Without it such a move ends the game (experiment E9); some Snake games use that stricter rule. The exception must not apply on a tick where the snake grows, because then the tail stays where it is."
+        },
+        {
+          "decision": "Restart rebuilds the state from constants and copies the start snake.",
+          "verified_in_the_code": "Lines 329-335.",
+          "analysis": "unshift and pop change the array itself. If snake and START_SNAKE were the same array, playing would change the 'constant', and restart would have nothing to go back to (experiment E11). const only prevents giving the name a new value; it does not protect the contents of an array."
+        },
+        {
+          "decision": "One function ends the game.",
+          "verified_in_the_code": "endGame is called from lines 218, 282 and 294.",
+          "analysis": "A wall, the body and a full board all need the same clean-up. One function keeps the three cases identical."
+        }
+      ],
+      "fault_experiments": [
+        {
+          "id": "E8",
+          "hypothetical": {
+            "mistake": "The wall check uses > where it needs >=."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Changed 'head.x >= tileCount' to 'head.x > tileCount', and the same for y.",
+            "lines_changed": "281",
+            "scenario": "Start and let the snake run right. In a second game, steer down and then left and let it run.",
+            "measured": {
+              "finished_code": {
+                "moving_right": {
+                  "after_9_ticks": "running, head at x = 19",
+                  "after_10_ticks": "over, head at x = 19",
+                  "after_11_ticks": "over, head at x = 19"
+                },
+                "moving_left": {
+                  "status": "over",
+                  "head_x_at_game_over": 0
+                }
+              },
+              "with_the_mistake": {
+                "moving_right": {
+                  "after_9_ticks": "running, head at x = 19",
+                  "after_10_ticks": "running, head at x = 20",
+                  "after_11_ticks": "over, head at x = 20"
+                },
+                "moving_left": {
+                  "status": "over",
+                  "head_x_at_game_over": 0
+                }
+              }
+            },
+            "project_tests": {
+              "result": "3 of the 23 tests fail in every run",
+              "failing_tests": [
+                "wall: right wall ends the game, clears the timer, shows a message",
+                "wall: all four directions end the game on the correct edge",
+                "fuzz: 4000 random actions keep exactly <=1 timer and never throw"
+              ]
+            },
+            "in_the_finished_code": "Line 281 uses >= for the upper limit."
+          },
+          "analysis": {
+            "how_it_would_show_up": "The snake can go one cell outside the board on the right and at the bottom before the game ends, but not on the left or at the top. The difference between the sides points at the comparison with the upper limit.",
+            "how_to_find_it": "Check the edges with numbers: the cells are 0 to 19, so 20 is already outside. Log head.x on the tick of the crash."
+          }
+        },
+        {
+          "id": "E9",
+          "hypothetical": {
+            "mistake": "The self-collision check includes the last cell of the snake on every tick."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced the line with 'const body = snake;'.",
+            "lines_changed": "288",
+            "scenario": "A snake of four cells in a 2 by 2 square, moving into the cell that its tail is about to leave.",
+            "measured": {
+              "finished_code": "running, head at (5, 6)",
+              "with_the_mistake": {
+                "status": "over",
+                "head": "(5, 5)",
+                "overlay_text": "You ran into your own body. Final score: 0. Best: 0."
+              }
+            },
+            "project_tests": {
+              "result": "1 of the 23 tests fails in every run",
+              "failing_tests": [
+                "self: moving into the cell the tail is vacating is allowed"
+              ]
+            },
+            "in_the_finished_code": "Line 288 leaves the last cell out unless the snake grows on this tick."
+          },
+          "analysis": {
+            "how_it_would_show_up": "A tight turn ends the game although the cell is free one frame later.",
+            "how_to_find_it": "Write the four cells on paper, do one tick by hand, and mark which cells are occupied after the move."
+          }
+        },
+        {
+          "id": "E10",
+          "hypothetical": {
+            "mistake": "Restart does not put the direction back."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Removed the line that resets the direction.",
+            "lines_changed": "330",
+            "scenario": "Start, steer down and then left, run into the left wall, press Enter to play again, let one tick pass.",
+            "measured": {
+              "finished_code": {
+                "first_game_ended": "over, direction (-1, 0)",
+                "right_after_play_again": {
+                  "status": "running",
+                  "snake": "(10, 10) (9, 10) (8, 10)",
+                  "direction": "(1, 0)"
+                },
+                "one_tick_later": "running"
+              },
+              "with_the_mistake": {
+                "first_game_ended": "over, direction (-1, 0)",
+                "right_after_play_again": {
+                  "status": "running",
+                  "snake": "(10, 10) (9, 10) (8, 10)",
+                  "direction": "(-1, 0)"
+                },
+                "one_tick_later": {
+                  "status": "over",
+                  "overlay_text": "You ran into your own body. Final score: 0. Best: 0."
+                }
+              }
+            },
+            "project_tests": {
+              "result": "6 of the 23 tests fail in every run",
+              "failing_tests": [
+                "eating: +1 score, one new segment, new food on an empty cell",
+                "eating: eight items in a straight line -> score 8, length 11",
+                "resume: exactly one timer, movement continues (space and button)",
+                "restart x5: one timer only, state fully reset",
+                "wall: right wall ends the game, clears the timer, shows a message",
+                "wall: all four directions end the game on the correct edge"
+              ]
+            },
+            "in_the_finished_code": "resetGame resets the direction on line 330, together with the rest of the game state on lines 329-335."
+          },
+          "analysis": {
+            "how_it_would_show_up": "Now and then a new game ends one tick after it starts. It depends on the direction at the moment of the previous crash, so it looks random.",
+            "how_to_find_it": "After a restart, log every state variable and compare it with its value at first load."
+          }
+        },
+        {
+          "id": "E11",
+          "hypothetical": {
+            "mistake": "Restart assigns the start array itself instead of a copy."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced the line with 'snake = START_SNAKE;'.",
+            "lines_changed": "329",
+            "scenario": "Start, let three ticks pass, click Restart. Then run into the right wall, press Enter and let one tick pass.",
+            "measured": {
+              "finished_code": {
+                "snake_right_after_restart": "(10, 10) (9, 10) (8, 10)",
+                "START_SNAKE_now_holds": "(10, 10) (9, 10) (8, 10)",
+                "head_at_game_over": "(19, 10)",
+                "snake_right_after_play_again": "(10, 10) (9, 10) (8, 10)",
+                "status_one_tick_after_play_again": "running"
+              },
+              "with_the_mistake": {
+                "snake_right_after_restart": "(13, 10) (12, 10) (11, 10)",
+                "START_SNAKE_now_holds": "(13, 10) (12, 10) (11, 10)",
+                "head_at_game_over": "(19, 10)",
+                "snake_right_after_play_again": "(19, 10) (18, 10) (17, 10)",
+                "status_one_tick_after_play_again": "over"
+              }
+            },
+            "project_tests": {
+              "result": "13 of the 23 tests fail in every run",
+              "failing_tests": [
+                "rapid turns: three keys in one tick are buffered; one turn per tick",
+                "rapid turns: hammering the reversing key does not kill the snake",
+                "rapid turns: a quick down-then-left pair performs a legal corner, not a U-turn",
+                "eating: +1 score, one new segment, new food on an empty cell",
+                "eating: eight items in a straight line -> score 8, length 11",
+                "resume: exactly one timer, movement continues (space and button)",
+                "restart x5: one timer only, state fully reset",
+                "wall: right wall ends the game, clears the timer, shows a message",
+                "wall: all four directions end the game on the correct edge",
+                "high score: saved to localStorage and kept after restart",
+                "high score: a worse run does not overwrite the best",
+                "focus guard: Space/Enter with a focused button does not double-toggle",
+                "live best score: the HUD best updates the moment it is beaten"
+              ]
+            },
+            "in_the_finished_code": "Line 329 uses map to build new cell objects; line 88 does the same at load."
+          },
+          "analysis": {
+            "how_it_would_show_up": "Restart does not move the snake back. After a crash at a wall the game cannot be played again.",
+            "how_to_find_it": "Log START_SNAKE itself after a few ticks. A constant whose contents have changed means two names refer to the same array."
+          }
+        }
+      ]
+    },
+    {
+      "stage": 5,
+      "name": "Improvements",
+      "assignment_task": "Add features of your choice. See 'requirements' for which of the listed ideas are present.",
+      "verified": {
+        "where": [
+          "the design: style.css lines 1-214, and index.html lines 17-30 (counters), 35-41 (overlay) and 98-140 (drawGame)",
+          "the start, pause and game-over screens (showOverlay and hideOverlay): lines 174-179, 181-183",
+          "pause and resume (pauseGame, resumeGame, togglePause and the Space key): lines 377-384, 386-393, 395-401, 444-454",
+          "speed levels (the constants, getLevel and getInterval): lines 74-77, 162, 193-196",
+          "the best score (loadHighScore, saveHighScore, the two places that update it and the load at start): lines 143-151, 153-159, 253-256, 302-305, 471"
+        ],
+        "how_it_works": [
+          "The overlay is one element. It is hidden by default (style.css line 118, display: none) and shown by adding the class overlay--visible (index.html line 178; style.css lines 129-131). The same element serves as start screen, pause screen and game-over screen; only its texts change.",
+          "pauseGame sets the status to paused and stops the timer (line 380). Nothing else changes, so resumeGame continues from the same cell in the same direction.",
+          "The level is 1 plus the whole number of score divided by 5 (line 162). The tick interval is 150 ms minus 10 ms for each level above 1, and never less than 70 ms (lines 193-196).",
+          "The best score is read once at load (line 471), converted to a number and checked (lines 146-147), saved as soon as the score passes it (lines 302-305) and checked again at game over (lines 253-256).",
+          "Reading and writing localStorage are each inside try and catch (lines 144-150 and 154-158).",
+          "When the key event comes from a button, the handler leaves Space and Enter alone (lines 429, 446 and 458)."
+        ],
+        "measured": {
+          "speed": [
+            "0 to 4 points: level 1, one tick every 150 ms",
+            "5 to 9 points: level 2, one tick every 140 ms",
+            "10 to 14 points: level 3, one tick every 130 ms",
+            "15 to 19 points: level 4, one tick every 120 ms",
+            "20 to 24 points: level 5, one tick every 110 ms",
+            "25 to 29 points: level 6, one tick every 100 ms",
+            "30 to 34 points: level 7, one tick every 90 ms",
+            "35 to 39 points: level 8, one tick every 80 ms",
+            "40 to 44 points: level 9, one tick every 70 ms",
+            "45 points and more: the level keeps rising, the tick stays at 70 ms (checked up to 50 points)"
+          ],
+          "pause": "Space or the Pause button pauses the game and leaves no timer pending. The code then shows the 'Paused' overlay (line 383) and labels the Pause button 'Resume' (line 381). Space, Enter, that button or the overlay button continue the game. See 'state_model'.",
+          "best_score": "With empty storage the Best counter shows 0. With the text abc in storage it also shows 0, and it shows 1 after the first food."
+        },
+        "javascript_used": [
+          "line 178: classList.add and classList.remove",
+          "line 144: try and catch",
+          "line 145: localStorage.getItem",
+          "line 155: localStorage.setItem",
+          "line 146: Number.parseInt and Number.isFinite",
+          "line 195: Math.max to set a lower limit",
+          "line 265: the disabled property of a button"
+        ],
+        "project_tests": [
+          "pause: freezes the snake and clears the timer",
+          "resume: exactly one timer, movement continues (space and button)",
+          "high score: saved to localStorage and kept after restart",
+          "high score: a worse run does not overwrite the best",
+          "speed: level and interval scale with score, floored at 70ms",
+          "focus guard: Space/Enter with a focused button does not double-toggle",
+          "live best score: the HUD best updates the moment it is beaten"
+        ],
+        "manual_checks_in_TEST-CHECKLIST": [
+          "B7",
+          "B10",
+          "B11",
+          "B14"
+        ],
+        "these_lines_in_git": "git show cbf31b7 (design), 6efbdfd (pause), c65b652 (speed), 1a9345a (best score). All are commits of the after-the-fact split."
+      },
+      "decisions": [
+        {
+          "decision": "One overlay element for three screens.",
+          "verified_in_the_code": "showOverlay (lines 174-179) takes a title, a text and a button label. It is called on line 344 ('Ready?'), line 383 ('Paused') and line 260 ('Game over', or 'You win!' when the board is full).",
+          "analysis": "The three screens differ only in their texts. One element and one function avoid three copies of the same markup and style."
+        },
+        {
+          "decision": "The speed has a lower limit.",
+          "verified_in_the_code": "Line 75 names MIN_INTERVAL the 'fastest allowed tick', and line 195 applies it.",
+          "analysis": "Without a limit the interval keeps shrinking with the score and would reach 0 (experiment E13)."
+        },
+        {
+          "decision": "Stored data is converted and checked before use.",
+          "verified_in_the_code": "Lines 146-147: parseInt, then isFinite and greater than 0, otherwise 0.",
+          "analysis": "localStorage holds text. It can be empty, or hold something unexpected. Converting and checking gives a number in every case (experiment E14)."
+        },
+        {
+          "decision": "Storage errors are caught.",
+          "verified_in_the_code": "Line 149 has the comment 'storage blocked (some file:// setups)' and line 157 says the game still runs.",
+          "analysis": "The best score is an extra. If it cannot be read, the game should still start (experiment E15)."
+        },
+        {
+          "decision": "The best score is saved the moment it is beaten.",
+          "verified_in_the_code": "Lines 302-305, inside the growth branch of step.",
+          "analysis": "The new best is then kept even if the tab is closed before the game ends."
+        },
+        {
+          "decision": "Space and Enter are left to the browser when a button has focus.",
+          "verified_in_the_code": "Lines 426-427 give the reason in a comment: a focused button already reacts to Space and Enter itself, and handling the key as well would toggle twice.",
+          "analysis": "This avoids a double action, at a price: the key then does whatever the focused button does. See 'not_checked' for the case of the Restart button."
+        }
+      ],
+      "fault_experiments": [
+        {
+          "id": "E12",
+          "hypothetical": {
+            "mistake": "Space and Enter are handled by the key handler even when a button has focus."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Removed both 'if (buttonHasFocus) return;' lines.",
+            "lines_changed": "446, 458",
+            "scenario": "Start, let one tick pass, send a Space keydown to the Pause button, then call click() on that button to imitate a browser activating the focused button.",
+            "measured": {
+              "finished_code": {
+                "handler_called_preventDefault": false,
+                "status_after_the_keydown_handler": "running",
+                "status_after_the_simulated_button_click": "paused"
+              },
+              "with_the_mistake": {
+                "handler_called_preventDefault": true,
+                "status_after_the_keydown_handler": "paused",
+                "status_after_the_simulated_button_click": "running"
+              }
+            },
+            "project_tests": {
+              "result": "1 of the 23 tests fails in every run",
+              "failing_tests": [
+                "focus guard: Space/Enter with a focused button does not double-toggle"
+              ]
+            },
+            "in_the_finished_code": "Lines 446 and 458 return before anything is done."
+          },
+          "analysis": {
+            "how_it_would_show_up": "If the browser also activates the button, Space pauses and resumes in the same key press, so the key seems to do nothing.",
+            "how_to_find_it": "Log every call of togglePause together with the type of the event that caused it."
+          },
+          "limits": "The browser's own activation of the button was imitated with click(). Whether a real browser still activates the button after the handler has called preventDefault was not tested."
+        },
+        {
+          "id": "E13",
+          "hypothetical": {
+            "mistake": "The tick interval has no lower limit."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced the line with 'return interval;'.",
+            "lines_changed": "195",
+            "scenario": "Read the interval for scores of 0, 20, 40, 45, 75, 80 and 100.",
+            "measured": {
+              "finished_code": {
+                "tick_interval_ms": {
+                  "score_0": 150,
+                  "score_20": 110,
+                  "score_40": 70,
+                  "score_45": 70,
+                  "score_75": 70,
+                  "score_80": 70,
+                  "score_100": 70
+                }
+              },
+              "with_the_mistake": {
+                "tick_interval_ms": {
+                  "score_0": 150,
+                  "score_20": 110,
+                  "score_40": 70,
+                  "score_45": 60,
+                  "score_75": 0,
+                  "score_80": -10,
+                  "score_100": -50
+                }
+              }
+            },
+            "project_tests": {
+              "result": "1 of the 23 tests fails in every run",
+              "failing_tests": [
+                "speed: level and interval scale with score, floored at 70ms"
+              ]
+            },
+            "in_the_finished_code": "Line 195 never returns less than MIN_INTERVAL."
+          },
+          "analysis": {
+            "how_it_would_show_up": "Nothing wrong can be seen in normal play. The values differ only from 45 points on, and the interval reaches 0 at 75 points.",
+            "how_to_find_it": "Calculate the edge cases instead of playing up to them: call the function with large scores."
+          }
+        },
+        {
+          "id": "E14",
+          "hypothetical": {
+            "mistake": "The stored best score is used exactly as it comes out of localStorage."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced the three lines with 'return window.localStorage.getItem(HIGH_SCORE_KEY);'.",
+            "lines_changed": "145-147",
+            "scenario": "Two runs. First: empty storage; load, start, run into the wall. Second: storage holds the text abc; load, start, eat once.",
+            "measured": {
+              "finished_code": {
+                "storage_empty": {
+                  "best_counter_at_load": "0",
+                  "game_over_text": "You hit the wall. Final score: 0. Best: 0."
+                },
+                "storage_holds_the_text_abc": {
+                  "best_counter_at_load": "0",
+                  "score_after_eating_once": 1,
+                  "best_counter_after_eating_once": "1",
+                  "typeof_highScore": "number"
+                }
+              },
+              "with_the_mistake": {
+                "storage_empty": {
+                  "best_counter_at_load": "null",
+                  "game_over_text": "You hit the wall. Final score: 0. Best: null."
+                },
+                "storage_holds_the_text_abc": {
+                  "best_counter_at_load": "abc",
+                  "score_after_eating_once": 1,
+                  "best_counter_after_eating_once": "abc",
+                  "typeof_highScore": "string"
+                }
+              }
+            },
+            "project_tests": {
+              "result": "none of the 23 tests fails",
+              "note": "No project test notices this mistake. Their storage starts empty (tests/game-logic.test.js line 36), and the tests that read the Best counter set highScore to 0 themselves first (lines 294 and 359)."
+            },
+            "in_the_finished_code": "Lines 146-147 turn anything that is not a positive whole number into 0."
+          },
+          "analysis": {
+            "how_it_would_show_up": "On the very first visit the Best counter shows the word null. Once a score is stored it looks right, so it is easy to miss on a computer that has played before.",
+            "how_to_find_it": "Test with empty storage: clear the site data or use a private window."
+          }
+        },
+        {
+          "id": "E15",
+          "hypothetical": {
+            "mistake": "localStorage is read without try and catch."
+          },
+          "verified": {
+            "change_made_in_a_scratch_copy": "Replaced loadHighScore with the same code without try and catch.",
+            "lines_changed": "143-151",
+            "replacement_code": [
+              "const loadHighScore = () => {",
+              "    const stored = window.localStorage.getItem(HIGH_SCORE_KEY);",
+              "    const parsed = Number.parseInt(stored, 10);",
+              "    return Number.isFinite(parsed) && parsed > 0 ? parsed : 0;",
+              "};"
+            ],
+            "scenario": "Load the page from a file:// address in the test environment, where reading localStorage throws an error. Then press Enter.",
+            "measured": {
+              "finished_code": {
+                "localStorage_throws_in_this_test_environment": true,
+                "at_load": {
+                  "uncaught_errors": [],
+                  "overlay_visible": true,
+                  "redraws_of_the_board": 1,
+                  "best_counter": "0"
+                },
+                "after_pressing_enter": {
+                  "status": "running",
+                  "head_one_tick_later": "(11, 10)"
+                }
+              },
+              "with_the_mistake": {
+                "localStorage_throws_in_this_test_environment": true,
+                "at_load": {
+                  "uncaught_errors": [
+                    "Uncaught [SecurityError: localStorage is not available for opaque origins]"
+                  ],
+                  "overlay_visible": false,
+                  "redraws_of_the_board": 0,
+                  "best_counter": "0"
+                },
+                "after_pressing_enter": {
+                  "status": "running",
+                  "head_one_tick_later": "(11, 10)"
+                }
+              }
+            },
+            "project_tests": {
+              "result": "none of the 23 tests fails",
+              "note": "No project test notices this mistake: the storage in their test harness never throws."
+            },
+            "in_the_finished_code": "Lines 144-150 catch the error and return 0."
+          },
+          "analysis": {
+            "how_it_would_show_up": "On a computer where storage is blocked, the page opens with an empty board and no start screen, although the keys still work. On other computers nothing is wrong.",
+            "how_to_find_it": "Open the browser console first. An error that is not caught at load is listed there with its line number."
+          },
+          "limits": "jsdom refuses localStorage for file:// pages. Whether a real browser does depends on the browser and its settings; that was not tested."
+        }
+      ]
+    }
+  ],
+  "findings": [
+    {
+      "id": "F1",
+      "finding": "The project's own test file fails now and then on the untouched code.",
+      "basis": "verified",
+      "measured": "46 of 2000 runs failed (2.3 in 100). It was the same two tests every time: 'high score: saved to localStorage and kept after restart' and 'high score: a worse run does not overwrite the best' (tests/game-logic.test.js lines 291 and 310), with the message 'stored: 2'.",
+      "cause": "In the first of those tests the snake eats one food at (12, 10) and then runs on along row 10 to the wall. The game puts the next food on a random free cell. When that cell is one of the 7 free cells still in front of the snake, the snake eats again and the stored best score is 2 instead of 1. With Math.random fixed at 0.774, which puts the food at (15, 10), both tests fail every time; with 0.5, 0.1 and 0.9 all 23 pass.",
+      "by_calculation": "7 of 396 free cells is 1.8 in 100 runs.",
+      "what_it_means": "This is a weakness of the test, not of the game. TEST-CHECKLIST.md (line 9) and SUBMISSION-CHECKLIST.md (lines 12 and 78) report 23/23; that is the usual result, not a guaranteed one.",
+      "analysis": "After the first food is eaten, the test could move the food to a cell away from row 10 before it lets the snake run on. That would make the result the same in every run."
+    },
+    {
+      "id": "F2",
+      "finding": "12 of the 15 hypothetical mistakes make at least one project test fail in every run; 3 are not noticed by any project test.",
+      "basis": "verified",
+      "not_noticed": {
+        "E3": "The board is not redrawn. The tests' canvas ignores drawing calls.",
+        "E14": "The stored best score is not converted. No test looks at the Best counter at first load.",
+        "E15": "No try and catch around localStorage. The tests' storage never throws."
+      },
+      "noticed_only_indirectly": "E6 (food placed without checking the snake) was flagged reliably by the board-full test only. The test written for that rule relies on real random numbers and failed in 1 of 30 runs.",
+      "analysis": "A test that depends on chance needs fixed random numbers to be reliable. Drawing and the first-load state would each need a test of their own."
+    },
+    {
+      "id": "F3",
+      "finding": "TEST-CHECKLIST.md expects a colour change that the code does not have.",
+      "basis": "verified",
+      "evidence": "Item B7 (TEST-CHECKLIST.md line 53) says 'the colour/speed change is visible'. drawGame (lines 98-140) uses five fixed colours and reads neither the score nor the level. Only the speed changes."
+    }
+  ],
+  "not_checked": [
+    {
+      "what": "The game in a real browser.",
+      "why": "Everything marked as run was run in Node.js with jsdom. There the canvas only records drawing calls, timers follow a simulated clock, and there is no layout, no real keyboard and no focus handling. The 16 manual checks in TEST-CHECKLIST.md section B were not done by the author."
+    },
+    {
+      "what": "What Space and Enter do after the Restart button has been clicked with the mouse.",
+      "verified_part": "When a Space or Enter keydown comes from the Restart button, the page's handler does nothing and does not call preventDefault (lines 446 and 458): the status stayed running and the snake did not change.",
+      "analysis": "A browser normally activates the focused button on Space or Enter. In browsers where a clicked button keeps the focus, Space would then restart the game instead of pausing it, although the hint line says 'Space pauses' (line 349).",
+      "how_to_check": "In a real browser: start a game, click Restart with the mouse, then press Space. Note whether the game pauses or restarts."
+    },
+    {
+      "what": "localStorage for a page opened from a file:// address.",
+      "why": "This depends on the browser and its settings. TEST-CHECKLIST.md item B14 is the manual check."
+    },
+    {
+      "what": "Whether the arrow keys scroll the page.",
+      "why": "Only the call to preventDefault was verified (line 433). TEST-CHECKLIST.md item B15 is the manual check."
+    },
+    {
+      "what": "How Copilot behaves with the agent file.",
+      "why": "Only the text of the file was read. No Copilot session was available to the author."
+    },
+    {
+      "what": "The teacher's original starter files.",
+      "why": "They were compared as text pasted into the conversation, not as the original files."
+    }
+  ],
+  "how_this_was_verified": {
+    "environment": "Node.js v22.22.3, jsdom 31.0.1, on 2026-11-24",
+    "reading": "Every line number in this document was checked by a script that looks for the quoted code on that line of the analysed commit and stops if it is not there.",
+    "running_the_finished_code": "index.html was loaded in jsdom with scripts enabled. setTimeout and clearTimeout were replaced by a simulated clock, and the canvas context by a recorder of drawing calls. Keys were sent as keydown events; buttons were clicked with click().",
+    "fault_experiments": "Each mistake is a text replacement in a scratch copy of index.html. The copy was run in the same way as the finished file, and the project's own test file was run against it 5 times (30 times for E6) with real random numbers and once with Math.random fixed at 0.5. Because of finding F1, a test counts as failing only if it failed in every run.",
+    "counts": {
+      "fault_experiments": 15,
+      "status_and_action_combinations_tried": 23,
+      "runs_of_the_project_tests_on_the_untouched_code": 2000,
+      "project_tests": 23
+    },
+    "what_was_changed_in_the_repository": "Nothing except the addition of this file. The scratch copies and the scripts were kept outside the repository and were not committed."
+  }
+}
